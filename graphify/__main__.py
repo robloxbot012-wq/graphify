@@ -840,7 +840,7 @@ def _run_cli() -> None:
     # Skip during install/uninstall (hook writes trigger a fresh check anyway).
     # Skip during hook-check — it runs on every editor tool use and must be silent.
     # Deduplicate paths so platforms sharing the same install dir don't warn twice.
-    _silent_cmds = {"install", "uninstall", "hook-check", "hook-guard"}
+    _silent_cmds = {"install", "uninstall", "hook-check", "hook-guard", "install-auto", "uninstall-auto", "auto"}
     _FREE_TEXT_CMDS = {"query", "explain", "section", "path", "save-result", "install", "uninstall"}
     _help_flags = {"-h", "--help", "-?"}
     # Version and help only report, so they leave installed files alone (#4545).
@@ -1041,6 +1041,9 @@ def _run_cli() -> None:
         print("                          (or set NEO4J_PASSWORD instead of --password to keep it off argv)")
         print("  export falkordb         emit Cypher or push to FalkorDB [--graph PATH] [--push URI] [--user U] [--password P]")
         print("                          (or set FALKORDB_PASSWORD instead of --password to keep it off argv)")
+        print("  install-auto            install Auto-Graphify plugin and lifecycle hooks (--targets antigravity,cursor --cleanup-legacy --dry-run)")
+        print("  uninstall-auto          remove Auto-Graphify plugin and lifecycle hooks (--targets antigravity,cursor)")
+        print("  auto <cmd> [path]       manage Auto-Graphify state: status | seed | delta | refresh")
         print("  hook install            install post-commit/post-checkout/post-merge/post-rewrite git hooks (all platforms)")
         print("  hook uninstall          remove git hooks")
         print("  hook status             check if git hooks are installed")

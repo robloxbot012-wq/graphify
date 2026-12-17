@@ -3103,6 +3103,7 @@ def _keep_unchanged_clustered_graph(
     report: str,
     *,
     same_graph: bool,
+    skip_html: bool = False,
 ) -> bool:
     """Keep a matching graph if the report already matches or can be restored."""
     report_missing = not report_path.exists()
@@ -3117,7 +3118,8 @@ def _keep_unchanged_clustered_graph(
     if report_missing:
         write_text_atomic(report_path, report)
         print(f"[graphify watch] GRAPH_REPORT.md restored in {report_path.parent}")
-        _reconcile_graph_html(report_path.parent, existing_graph_data)
+        if not skip_html:
+            _reconcile_graph_html(report_path.parent, existing_graph_data)
     else:
         print("[graphify watch] No code-graph changes detected; graph.json/GRAPH_REPORT.md left untouched.")
     return True
@@ -3133,6 +3135,7 @@ def _rebuild_code(
     no_cluster: bool = False,
     acquire_lock: bool = True,
     block_on_lock: bool = False,
+    skip_html: bool = False,
 ) -> bool:
     """Re-run AST extraction + build + optional cluster + report for code files. No LLM needed.
 
@@ -3180,6 +3183,7 @@ def _rebuild_code(
             no_cluster=no_cluster,
             acquire_lock=acquire_lock,
             block_on_lock=block_on_lock,
+            skip_html=skip_html,
         )
     finally:
         _gc_unfreeze(frozen)
@@ -3242,6 +3246,7 @@ def _rebuild_code_inner(
     no_cluster: bool = False,
     acquire_lock: bool = True,
     block_on_lock: bool = False,
+    skip_html: bool = False,
 ) -> bool:
     if not _stabilize_rebuild_cwd(watch_path):
         return False
@@ -3321,6 +3326,7 @@ def _rebuild_code_inner(
                 force=force,
                 no_cluster=no_cluster,
                 acquire_lock=False,
+                skip_html=skip_html,
             )
             # Late-arrival drain: another hook may have queued work while we
             # were rebuilding — even a full rebuild only saw files as they were
@@ -3341,6 +3347,7 @@ def _rebuild_code_inner(
                     force=force,
                     no_cluster=no_cluster,
                     acquire_lock=False,
+                    skip_html=skip_html,
                 ) and ok
             return ok
 
@@ -4214,7 +4221,7 @@ def _rebuild_code_inner(
                     )
                 except Exception:
                     pass
-                html_action = _reconcile_graph_html(out, existing_graph_data)
+                html_action = None if skip_html else _reconcile_graph_html(out, existing_graph_data)
                 if html_action == "rendered":
                     print(
                         "[graphify watch] No code-graph topology changes detected; "
@@ -4398,6 +4405,7 @@ def _rebuild_code_inner(
         same_graph = same_graph and not legacy_layout
         keep_graph = _keep_unchanged_clustered_graph(
             graph_tmp, existing_graph_data, report_path, report, same_graph=same_graph,
+            skip_html=skip_html,
         )
         if not keep_graph:
             if not _check_shrink(
@@ -4476,14 +4484,14 @@ def _rebuild_code_inner(
         # before graph.json advanced, so a failed or interrupted atomic render
         # remains retryable from the unchanged-topology fast path.
         html_written = False
-        if not keep_graph:
+        if not keep_graph and not skip_html:
             html_action = _reconcile_graph_html(out, candidate_graph_data)
             html_written = html_action == "rendered"
 
         # Regenerate callflow HTML if the user previously generated one —
         # opt-in by existence so users who never ran callflow-html aren't affected.
         callflow_files = list(out.glob("*-callflow.html"))
-        if callflow_files and not keep_graph:
+        if callflow_files and not keep_graph and not skip_html:
             try:
                 from graphify.callflow_html import write_callflow_html
                 for cf in callflow_files:

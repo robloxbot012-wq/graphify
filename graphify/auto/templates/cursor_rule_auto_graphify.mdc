@@ -1,0 +1,19 @@
+---
+description: Auto-Graphify shared knowledge graph and graph-first token optimization
+alwaysApply: true
+---
+
+# Auto-Graphify (Always-On Token Optimization)
+
+Every code repository keeps one shared, auto-updating knowledge graph at `graphify-out/graph.json` across all Antigravity and Cursor conversations (AST-only, zero LLM cost).
+
+Mandatory graph-first workflow for this agent and every subagent:
+
+1. Use the injected `[Auto-Graphify Map]` from session start first. In an existing chat that has not loaded the map yet, run `{CLI_PREFIX} auto seed`. After branch switches or external edits, run `{CLI_PREFIX} auto delta`.
+2. Before broad `Read`, `Grep`, or `Glob` exploration, run a terse `file:line` lookup:
+   - `{CLI_PREFIX} def NAME` / `{CLI_PREFIX} callers NAME` / `{CLI_PREFIX} callees NAME`
+   - `{CLI_PREFIX} outline FILE` / `{CLI_PREFIX} importers FILE` / `{CLI_PREFIX} tests NAME` / `{CLI_PREFIX} chain FROM TO`
+   - `{CLI_PREFIX} query "QUESTION"` / `{CLI_PREFIX} path "A" "B"` / `{CLI_PREFIX} section "HEADING"`
+   - Or `local_analyze(mode="investigate")` when `local-aide` is available.
+3. Only read targeted line ranges returned by Graphify instead of dumping full source files into context.
+4. File edits automatically refresh `graphify-out/` in the background with zero LLM calls.

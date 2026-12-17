@@ -2115,6 +2115,18 @@ def _resolve_viz_show_hulls(graph_json_path: Path, *, no_hulls: bool) -> bool | 
 
 
 def dispatch_command(cmd: str) -> None:
+    if cmd == "install-auto":
+        from graphify.auto.installer import cli_install_auto
+        cli_install_auto(sys.argv[2:])
+        return
+    if cmd == "uninstall-auto":
+        from graphify.auto.installer import cli_uninstall_auto
+        cli_uninstall_auto(sys.argv[2:])
+        return
+    if cmd == "auto":
+        from graphify.auto.installer import cli_auto_command
+        cli_auto_command(sys.argv[2:])
+        return
     if cmd == "provider":
         from graphify.llm import _custom_providers_path, BACKENDS
         import json as _json
@@ -3844,6 +3856,13 @@ def dispatch_command(cmd: str) -> None:
             block_on_lock=True,
         )
         if ok:
+            try:
+                from graphify.auto.config import graphify_out_dir
+                if (graphify_out_dir(watch_path) / "auto_state.json").is_file():
+                    from graphify.auto.worker import publish_after_rebuild
+                    publish_after_rebuild(watch_path, trigger="cli_update")
+            except Exception:
+                pass
             print("Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.")
             if not (
                 os.environ.get("GEMINI_API_KEY")

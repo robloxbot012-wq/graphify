@@ -245,6 +245,13 @@ try:
             else:
                 print(f'[graphify hook] ignoring out-of-repo .graphify_root: {_txt}')
     _rebuild_code(_root, changed_paths=changed, force=_force)
+    try:
+        from graphify.auto.git_exclude import ensure_git_exclude as _ensure_exc
+        from graphify.auto.worker import publish_after_rebuild as _pub_auto
+        _ensure_exc(_root)
+        _pub_auto(_root, trigger='git_hook')
+    except Exception:
+        pass
     # Refresh the work-memory lessons doc when saved Q&A outcomes exist
     # (best-effort; never fails the hook).
     try:
@@ -320,6 +327,13 @@ try:
             else:
                 print(f'[graphify] ignoring out-of-repo .graphify_root: {_txt}')
     _rebuild_code(_root, force=_force)
+    try:
+        from graphify.auto.git_exclude import ensure_git_exclude as _ensure_exc
+        from graphify.auto.worker import publish_after_rebuild as _pub_auto
+        _ensure_exc(_root)
+        _pub_auto(_root, trigger='git_hook')
+    except Exception:
+        pass
     # Refresh the work-memory lessons doc when saved Q&A outcomes exist
     # (best-effort; never fails the hook).
     try:
