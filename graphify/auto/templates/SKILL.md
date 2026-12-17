@@ -1,6 +1,6 @@
 ---
 name: auto-graphify
-description: "Shared auto-updating knowledge graph and token-saving structural lookups for codebases. Code AST updates run automatically via lifecycle hooks; invoke /auto-graphify or /graphify for explicit semantic extraction (docs, PDFs, images), HTML/wiki exports, or Auto-Graphify status and setup."
+description: "Shared auto-updating codebase graph (AST-only). Invoke for manual semantic extraction (docs/PDFs/images), HTML/wiki export, or auto-graphify status."
 ---
 
 # Auto-Graphify
